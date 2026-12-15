@@ -1,9 +1,309 @@
 {
-  "nextOrderId": 1001,
-  "nextSettlementId": 501,
-  "products": [],
-  "customers": [],
-  "orders": [],
-  "settlements": [],
-  "auditLog": []
+  "nextOrderId": 1004,
+  "nextSettlementId": 504,
+  "products": [
+    {
+      "id": 1,
+      "sku": "GRN-001",
+      "name": "Toor Dal 1 kg",
+      "category": "Staples & Grains",
+      "unit": "pkt",
+      "hsn": "0713",
+      "gstRate": 0.05,
+      "price": 185,
+      "stock": 48,
+      "reserved": 2,
+      "reorderLevel": 12
+    },
+    {
+      "id": 2,
+      "sku": "GRN-002",
+      "name": "Kolam Rice 5 kg",
+      "category": "Staples & Grains",
+      "unit": "bag",
+      "hsn": "1006",
+      "gstRate": 0.05,
+      "price": 420,
+      "stock": 24,
+      "reserved": 1,
+      "reorderLevel": 8
+    },
+    {
+      "id": 3,
+      "sku": "GRN-003",
+      "name": "Thick Poha 1 kg",
+      "category": "Staples & Grains",
+      "unit": "pkt",
+      "hsn": "1104",
+      "gstRate": 0.05,
+      "price": 80,
+      "stock": 32,
+      "reserved": 0,
+      "reorderLevel": 10
+    },
+    {
+      "id": 4,
+      "sku": "OIL-001",
+      "name": "Sunflower Oil 1 L",
+      "category": "Oils & Spices",
+      "unit": "btl",
+      "hsn": "1512",
+      "gstRate": 0.05,
+      "price": 165,
+      "stock": 30,
+      "reserved": 2,
+      "reorderLevel": 10
+    },
+    {
+      "id": 5,
+      "sku": "SPC-001",
+      "name": "Red Chilli Powder 200 g",
+      "category": "Oils & Spices",
+      "unit": "pkt",
+      "hsn": "0904",
+      "gstRate": 0.12,
+      "price": 95,
+      "stock": 18,
+      "reserved": 0,
+      "reorderLevel": 6
+    },
+    {
+      "id": 6,
+      "sku": "OIL-002",
+      "name": "Groundnut Oil 1 L",
+      "category": "Oils & Spices",
+      "unit": "btl",
+      "hsn": "1508",
+      "gstRate": 0.05,
+      "price": 210,
+      "stock": 20,
+      "reserved": 1,
+      "reorderLevel": 8
+    },
+    {
+      "id": 7,
+      "sku": "DRY-001",
+      "name": "Cow Ghee 500 ml",
+      "category": "Dairy & Ghee",
+      "unit": "jar",
+      "hsn": "0405",
+      "gstRate": 0.12,
+      "price": 540,
+      "stock": 15,
+      "reserved": 1,
+      "reorderLevel": 5
+    },
+    {
+      "id": 8,
+      "sku": "DRY-002",
+      "name": "Table Butter 100 g",
+      "category": "Dairy & Ghee",
+      "unit": "pkt",
+      "hsn": "0405",
+      "gstRate": 0.12,
+      "price": 60,
+      "stock": 25,
+      "reserved": 0,
+      "reorderLevel": 8
+    },
+    {
+      "id": 9,
+      "sku": "BEV-001",
+      "name": "Assam Tea 250 g",
+      "category": "Beverages & Packaged",
+      "unit": "pkt",
+      "hsn": "0902",
+      "gstRate": 0.18,
+      "price": 145,
+      "stock": 28,
+      "reserved": 0,
+      "reorderLevel": 8
+    },
+    {
+      "id": 10,
+      "sku": "BEV-002",
+      "name": "Instant Coffee 100 g",
+      "category": "Beverages & Packaged",
+      "unit": "jar",
+      "hsn": "0901",
+      "gstRate": 0.18,
+      "price": 195,
+      "stock": 16,
+      "reserved": 0,
+      "reorderLevel": 5
+    }
+  ],
+  "customers": [
+    {
+      "id": 1,
+      "name": "Ananya Demo Buyer",
+      "type": "Retail",
+      "gstin": "",
+      "creditLimit": 5000,
+      "openingBalance": 250,
+      "totalBilled": 787.5,
+      "totalSettled": 400,
+      "balance": 637.5
+    },
+    {
+      "id": 2,
+      "name": "Market Square Mini Mart",
+      "type": "Wholesale",
+      "gstin": "",
+      "creditLimit": 15000,
+      "openingBalance": 1200,
+      "totalBilled": 947,
+      "totalSettled": 947,
+      "balance": 1200
+    },
+    {
+      "id": 3,
+      "name": "Green Basket Demo Store",
+      "type": "Retail",
+      "gstin": "",
+      "creditLimit": 5000,
+      "openingBalance": 400,
+      "totalBilled": 388.5,
+      "totalSettled": 200,
+      "balance": 588.5
+    }
+  ],
+  "orders": [
+    {
+      "id": 1001,
+      "date": "15/12/2026",
+      "customer": "Ananya Demo Buyer",
+      "customerId": 1,
+      "paymentMode": "khata",
+      "status": "completed",
+      "items": [
+        {
+          "id": 2,
+          "sku": "GRN-002",
+          "name": "Kolam Rice 5 kg",
+          "hsn": "1006",
+          "gstRate": 5,
+          "price": 420,
+          "qty": 1
+        },
+        {
+          "id": 4,
+          "sku": "OIL-001",
+          "name": "Sunflower Oil 1 L",
+          "hsn": "1512",
+          "gstRate": 5,
+          "price": 165,
+          "qty": 2
+        }
+      ],
+      "coupon": "",
+      "subtotal": 750,
+      "discount": 0,
+      "tax": 37.5,
+      "total": 787.5
+    },
+    {
+      "id": 1002,
+      "date": "14/12/2026",
+      "customer": "Market Square Mini Mart",
+      "customerId": 2,
+      "paymentMode": "upi",
+      "status": "completed",
+      "items": [
+        {
+          "id": 7,
+          "sku": "DRY-001",
+          "name": "Cow Ghee 500 ml",
+          "hsn": "0405",
+          "gstRate": 12,
+          "price": 540,
+          "qty": 1
+        },
+        {
+          "id": 9,
+          "sku": "BEV-001",
+          "name": "Assam Tea 250 g",
+          "hsn": "0902",
+          "gstRate": 18,
+          "price": 145,
+          "qty": 2
+        }
+      ],
+      "coupon": "",
+      "subtotal": 830,
+      "discount": 0,
+      "tax": 117,
+      "total": 947
+    },
+    {
+      "id": 1003,
+      "date": "13/12/2026",
+      "customer": "Green Basket Demo Store",
+      "customerId": 3,
+      "paymentMode": "khata",
+      "status": "pending",
+      "items": [
+        {
+          "id": 1,
+          "sku": "GRN-001",
+          "name": "Toor Dal 1 kg",
+          "hsn": "0713",
+          "gstRate": 5,
+          "price": 185,
+          "qty": 2
+        }
+      ],
+      "coupon": "",
+      "subtotal": 370,
+      "discount": 0,
+      "tax": 18.5,
+      "total": 388.5
+    }
+  ],
+  "settlements": [
+    {
+      "id": 501,
+      "customerId": 1,
+      "customerName": "Ananya Demo Buyer",
+      "date": "12/12/2026",
+      "amount": 400,
+      "mode": "upi",
+      "note": "Demo khata payment"
+    },
+    {
+      "id": 502,
+      "customerId": 2,
+      "customerName": "Market Square Mini Mart",
+      "date": "11/12/2026",
+      "amount": 947,
+      "mode": "neft",
+      "note": "Demo invoice settlement"
+    },
+    {
+      "id": 503,
+      "customerId": 3,
+      "customerName": "Green Basket Demo Store",
+      "date": "10/12/2026",
+      "amount": 200,
+      "mode": "cash",
+      "note": "Demo counter payment"
+    }
+  ],
+  "auditLog": [
+    {
+      "ts": "2026-12-15T09:15:00.000Z",
+      "action": "ORDER_CREATED",
+      "details": "Order #1001 (Ananya Demo Buyer) ₹787.50"
+    },
+    {
+      "ts": "2026-12-14T12:30:00.000Z",
+      "action": "ORDER_CREATED",
+      "details": "Order #1002 (Market Square Mini Mart) ₹947.00"
+    },
+    {
+      "ts": "2026-12-13T10:00:00.000Z",
+      "action": "ORDER_CREATED",
+      "details": "Order #1003 (Green Basket Demo Store) ₹388.50"
+    }
+  ]
 }

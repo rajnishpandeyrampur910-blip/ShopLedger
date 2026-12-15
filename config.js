@@ -40,45 +40,21 @@ module.exports = {
   // Note: Vikram moved extended coupon validation rules to lib/coupons.js
   // Kept here for backward compatibility with older scripts
   coupons: {
-    SAVE10: {
-      type: 'percent',
-      value: 10,
-      minOrder: 500,
-      maxDiscount: 150,
-      active: true,
-      description: '10% off on orders above ₹500 (max ₹150)'
-    },
-    FLAT50: {
-      type: 'flat',
-      value: 50,
-      minOrder: 300,
-      maxDiscount: 50,
-      active: true,
-      description: 'Flat ₹50 off on orders above ₹300'
-    },
-    WELCOME: {
+    DAILY5: {
       type: 'percent',
       value: 5,
-      minOrder: 0,
+      minOrder: 300,
       maxDiscount: 100,
       active: true,
-      description: '5% welcome discount (up to ₹100)'
+      description: '5% off orders above ₹300 (max ₹100)'
     },
-    WHOLESALE15: {
-      type: 'percent',
-      value: 15,
-      minOrder: 2000,
-      maxDiscount: 400,
-      active: true,
-      description: '15% off bulk orders above ₹2,000 (max ₹400)'
-    },
-    DIWALI20: {
-      type: 'percent',
-      value: 20,
+    BULK100: {
+      type: 'flat',
+      value: 100,
       minOrder: 1000,
-      maxDiscount: 250,
-      active: false,
-      description: 'Expired festive promo'
+      maxDiscount: 100,
+      active: true,
+      description: '₹100 off orders above ₹1,000'
     }
   }
 };

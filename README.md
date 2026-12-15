@@ -1,25 +1,22 @@
 # ShopLedger
-## Live Demo
-- **Live Website:** [https://shopledger-hpzy.onrender.com](https://shopledger-hpzy.onrender.com)
--
-A lightweight retail and wholesale shop billing, inventory tracking, and customer credit (*khata*) management web application built with Node.js and Express.
+
+## Live demo
+
+[Open the ShopLedger demo](https://shopledger-hpzy.onrender.com)
+
+ShopLedger is a lightweight retail and wholesale shop billing, inventory, and customer khata management app built with Node.js and Express. The repository includes synthetic Indian grocery demo data for the POS catalog, order history, and dashboard.
 
 ## Features
-- **Order & Billing Management:** Create retail/wholesale orders, apply coupons, and calculate subtotals, discounts, and GST automatically.
-- **Inventory Tracking:** Monitor available and reserved stock in real time.
-- **Customer Khata (Ledger):** Track customer credit balances, payments, and settlements.
-- **Printable Invoices & Reports:** Generate printable HTML invoices and view dashboard sales/GST reconciliation summaries.
 
-## Project Structure
-- `server.js` — Express server entry point and static file server
-- `public/` — Frontend UI (`index.html`, CSS, and client-side JS)
-- `routes/` — API routes for products, orders, customers, coupons, and reports
-- `lib/` — Core business logic (`inventory.js`, `pricing.js`, `orders.js`, `ledger.js`, `reports.js`, `invoice.js`, `store.js`)
-- `data/` — JSON data store (`db.json`)
-- `docs/` — Architecture diagram (`architecture.svg`)
-- `AGENTS.md` — Repository contributor guidelines
+- Retail and wholesale order billing with coupon discounts and GST calculations
+- Product inventory with reserved and sellable stock
+- Customer khata balances and settlements
+- Printable invoices, dashboard summaries, and GST reconciliation
 
-## Local Setup & Run
-1. Install dependencies:
-   ```bash
-   npm install
+## Run locally
+
+1. Install dependencies with `npm install`.
+2. Set a private `ADMIN_KEY` environment variable for the server process. `.env.example` shows its name; `.env` is ignored by Git. Do not commit real credentials.
+3. Start the app with `npm start`.
+
+The admin export endpoint returns `403` when `ADMIN_KEY` is missing. The seeded demo uses two active promo codes: `DAILY5` and `BULK100`.
