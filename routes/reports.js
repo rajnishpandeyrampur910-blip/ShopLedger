@@ -5,10 +5,11 @@ var reports = require('../lib/reports');
 var pricing = require('../lib/pricing');
 var coupons = require('../lib/coupons');
 var orders = require('../lib/orders');
+var auth = require('../lib/auth');
 
 var router = express.Router();
 
-router.get('/reports/dashboard', function (req, res) {
+router.get('/reports/dashboard', auth.requireOwner, function (req, res) {
   var db = store.read();
   res.json({
     shop: config.shop,
@@ -17,12 +18,12 @@ router.get('/reports/dashboard', function (req, res) {
   });
 });
 
-router.get('/reports/gst-reconciliation', function (req, res) {
+router.get('/reports/gst-reconciliation', auth.requireOwner, function (req, res) {
   var db = store.read();
   res.json(reports.getGstReconciliation(db));
 });
 
-router.get('/reports/analytics', function (req, res) {
+router.get('/reports/analytics', auth.requireOwner, function (req, res) {
   var db = store.read();
   var activeOrders = orders.list(db, { status: 'all' }).filter(function (order) {
     return order.status !== 'cancelled';
@@ -98,8 +99,7 @@ router.post('/pricing/preview', function (req, res) {
   });
 });
 
-router.get('/admin/export', function (req, res) {
-  if (!config.adminKey || req.query.key !== config.adminKey) return res.sendStatus(403);
+router.get('/admin/export', auth.requireOwner, function (req, res) {
   res.json(store.read());
 });
 

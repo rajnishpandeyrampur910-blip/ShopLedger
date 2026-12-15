@@ -2,6 +2,24 @@
   "nextOrderId": 1004,
   "nextSettlementId": 504,
   "nextPurchaseId": 1,
+  "coupons": {
+    "DAILY5": {
+      "type": "percent",
+      "value": 5,
+      "minOrder": 300,
+      "maxDiscount": 100,
+      "active": true,
+      "description": "5% off orders above ₹300 (max ₹100)"
+    },
+    "BULK100": {
+      "type": "flat",
+      "value": 100,
+      "minOrder": 1000,
+      "maxDiscount": 100,
+      "active": true,
+      "description": "₹100 off orders above ₹1,000"
+    }
+  },
   "products": [
     {
       "id": 1,

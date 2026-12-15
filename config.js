@@ -1,8 +1,7 @@
 module.exports = {
   port: process.env.PORT || 3000,
-
-  // used by /api/admin/export and /api/admin/reset
-  adminKey: process.env.ADMIN_KEY || null,
+  ownerPassword: process.env.OWNER_PASS || (process.env.NODE_ENV === 'production' ? '' : 'ShopLedger-Demo-Owner-2026!'),
+  cashierPassword: process.env.CASHIER_PASS || (process.env.NODE_ENV === 'production' ? '' : 'ShopLedger-Demo-Cashier-2026!'),
 
   shop: {
     name: 'ShopLedger Demo Store',

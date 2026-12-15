@@ -20,6 +20,8 @@
       </div>
       <div class="topbar-meta">
         <span class="meta-chip" id="shop-gstin">GST profile: Demo</span>
+        <span class="meta-chip" id="current-role" style="display:none"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="logout-btn" style="display:none">Sign Out</button>
         <button class="alert-chip" id="recon-alert-btn" title="View Accountant Invoice Reconciliation">
           <span class="dot"></span>
           <span id="recon-alert-text">Checking GST Reconciliation...</span>
@@ -30,7 +32,7 @@
 
   <main class="container">
     <!-- KPI Summary Row -->
-    <section class="kpi-grid" id="kpi-strip">
+    <section class="kpi-grid owner-only" id="kpi-strip">
       <div class="kpi-card">
         <div class="kpi-label">Gross Order Revenue</div>
         <div class="kpi-value" id="kpi-revenue">₹0.00</div>
@@ -61,13 +63,13 @@
       <a href="#orders" id="tab-orders" class="tab-link">
         Order History <span class="tab-badge" id="badge-orders">0</span>
       </a>
-      <a href="#khata" id="tab-khata" class="tab-link">
+      <a href="#khata" id="tab-khata" class="tab-link owner-only">
         Customer Khata (Credit)
       </a>
-      <a href="#audit" id="tab-audit" class="tab-link">
+      <a href="#audit" id="tab-audit" class="tab-link owner-only">
         Inventory &amp; GST Audit <span class="tab-badge warn" id="badge-audit">!</span>
       </a>
-      <a href="#analytics" id="tab-analytics" class="tab-link">Business Analytics</a>
+      <a href="#analytics" id="tab-analytics" class="tab-link owner-only">Business Analytics</a>
     </nav>
 
     <!-- TAB 1: NEW ORDER (POS) -->
@@ -293,7 +295,7 @@
           </div>
         </div>
 
-        <aside class="panel">
+        <aside class="panel" id="khata-settlement-panel">
           <div class="panel-header">
             <div>
               <h2 class="panel-title">Record Khata Settlement</h2>
@@ -339,6 +341,7 @@
 
     <!-- TAB 4: INVENTORY & GST AUDIT -->
     <section id="view-audit" class="tab-view" style="display:none">
+      <div class="panel audit-export-panel"><div><h2 class="panel-title">Inventory &amp; Data Controls</h2><p class="panel-desc">Owner-only actions for purchasing and data export.</p></div><button type="button" class="btn btn-secondary owner-only" id="export-data">Export Data</button></div>
       <div class="panel" style="margin-bottom: 20px;">
         <div class="panel-header">
           <div>
@@ -405,7 +408,7 @@
         </div>
       </div>
 
-      <div class="panel" style="margin-top:20px">
+      <div class="panel owner-only" id="purchase-history-panel" style="margin-top:20px">
         <div class="panel-header"><div><h2 class="panel-title">Recent Stock Inwards</h2><p class="panel-desc">Purchase history for supplier receipts and inventory additions.</p></div></div>
         <div class="table-wrap"><table id="purchases-table" class="data-table"><thead><tr><th>Date</th><th>Supplier</th><th>SKU</th><th>Product</th><th class="r">Qty</th><th class="r">Cost / Unit</th><th class="r">Purchase Total</th></tr></thead><tbody></tbody></table></div>
       </div>
@@ -421,6 +424,21 @@
       </div>
     </section>
   </main>
+
+  <div class="auth-screen" id="auth-screen" style="display:none">
+    <form class="auth-card" id="login-form">
+      <div class="brand-logo">SL</div>
+      <h1>Sign in to ShopLedger</h1>
+      <p>Choose your role and enter its configured password.</p>
+      <label for="login-role">Role</label>
+      <select id="login-role"><option value="cashier">Cashier</option><option value="owner">Owner</option></select>
+      <label for="login-password">Password</label>
+      <input id="login-password" type="password" autocomplete="current-password" required>
+      <div id="login-error" class="err" style="display:none"></div>
+      <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+      <small>Demo credentials are documented in README.md. Change them before deployment.</small>
+    </form>
+  </div>
 
   <div id="purchase-modal" class="modal-backdrop" style="display:none" role="presentation">
     <section class="purchase-modal" role="dialog" aria-modal="true" aria-labelledby="purchase-title">

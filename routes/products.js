@@ -3,6 +3,7 @@ var store = require('../lib/store');
 var inventory = require('../lib/inventory');
 var tax = require('../lib/tax');
 var coupons = require('../lib/coupons');
+var auth = require('../lib/auth');
 
 var router = express.Router();
 
@@ -49,12 +50,27 @@ router.get('/coupons', function (req, res) {
   res.json(coupons.listActive());
 });
 
-router.get('/purchases', function (req, res) {
+router.get('/purchases', auth.requireOwner, function (req, res) {
   var db = store.read();
   res.json((db.purchases || []).slice().reverse());
 });
 
-router.post('/products/purchases', function (req, res) {
+router.post('/products/:id/price', auth.requireOwner, function (req, res) {
+  var db = store.read();
+  var product = inventory.find(db.products, req.params.id);
+  var price = Number(req.body && req.body.price);
+  if (!product) return res.status(404).json({ error: 'Product not found' });
+  if (!isFinite(price) || price < 0 || price > 1000000000) return res.status(400).json({ error: 'Enter a valid non-negative price' });
+  var previous = product.price;
+  product.price = Math.round((price + 1e-9) * 100) / 100;
+  store.appendAudit(db, 'PRODUCT_PRICE_UPDATED', product.sku + ' price ₹' + previous + ' → ₹' + product.price);
+  store.write(db).then(function () { res.json({ product: product }); }).catch(function (err) {
+    console.error('Could not persist product price:', err.message);
+    res.status(500).json({ error: 'Could not save product price' });
+  });
+});
+
+router.post('/products/purchases', auth.requireOwner, function (req, res) {
   var db = store.read();
   var body = req.body || {};
   var supplier = String(body.supplier || '').trim();
@@ -103,8 +119,12 @@ router.post('/products/purchases', function (req, res) {
   };
   db.purchases.push(purchase);
   store.appendAudit(db, 'STOCK_INWARD', supplier + ' · ' + quantity + ' × ' + product.sku + ' · ₹' + purchase.totalCost.toFixed(2));
-  store.write(db);
-  res.status(201).json({ purchase: purchase, product: product });
+  store.write(db).then(function () {
+    res.status(201).json({ purchase: purchase, product: product });
+  }).catch(function (err) {
+    console.error('Could not persist stock inward:', err.message);
+    res.status(500).json({ error: 'Could not save stock inward' });
+  });
 });
 
 module.exports = router;

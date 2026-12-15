@@ -4,6 +4,7 @@ var activeCategory = 'all';
 var customersList = [];
 var showLowStockOnly = false;
 var analyticsCharts = {};
+var currentRole = null;
 
 function get(url, cb) {
   var x = new XMLHttpRequest();
@@ -120,7 +121,8 @@ function renderCatalogTable() {
       '<td><div><span class="sku-code">' + escapeHtml(p.sku) + '</span><span class="prod-name">' + escapeHtml(p.name) + '</span></div>' +
       '<div class="prod-cat">' + escapeHtml(p.category) + ' · per ' + escapeHtml(p.unit || 'unit') + '</div></td>' +
       '<td><span class="hsn-badge">HSN ' + escapeHtml(p.hsn) + '</span><span class="gst-badge">' + p.gstPercent + '% GST</span></td>' +
-      '<td class="r"><strong>' + fmtMoney(p.price) + '</strong></td>' +
+      '<td class="r"><strong>' + fmtMoney(p.price) + '</strong>' +
+      (currentRole === 'owner' ? ' <button type="button" class="btn btn-ghost btn-sm" onclick="editProductPrice(' + p.id + ')">Edit</button>' : '') + '</td>' +
       '<td class="r">' + stockBadge + reservedNote + '</td>' +
       '<td class="c">' +
       '<div class="qty-stepper">' +
@@ -252,7 +254,7 @@ function loadCustomersDropdown() {
 
     for (var i = 0; i < customersList.length; i++) {
       var c = customersList[i];
-      posOpts += '<option value="' + c.id + '">' + c.name + ' (' + c.type + ' · Due: ' + fmtMoney(c.balance) + ')</option>';
+      posOpts += '<option value="' + c.id + '">' + c.name + ' (' + c.type + (currentRole === 'owner' ? ' · Due: ' + fmtMoney(c.balance) : '') + ')</option>';
       settleOpts += '<option value="' + c.id + '">' + c.name + ' (Due: ' + fmtMoney(c.balance) + ')</option>';
     }
 
@@ -284,7 +286,7 @@ function loadOrders() {
       }).join(', ');
 
       var st = o.status || 'completed';
-      var cancelBtn = st !== 'cancelled'
+      var cancelBtn = st !== 'cancelled' && currentRole === 'owner'
         ? ' <button type="button" class="btn btn-danger-outline" onclick="cancelOrder(' + o.id + ')">Cancel</button>'
         : '';
 
@@ -346,7 +348,7 @@ function renderKhataTable(customers, settlements) {
       '<td class="r">' + fmtMoney(c.totalBilled) + '</td>' +
       '<td class="r">' + String(c.totalSettled) + '</td>' +
       '<td class="r"><strong style="color:' + balColor + '">' + fmtMoney(c.balance) + '</strong></td>' +
-      '<td class="r"><button type="button" class="btn btn-ghost btn-sm" onclick="prefillSettlement(' + c.id + ')">Settle</button></td>' +
+      '<td class="r">' + (currentRole === 'owner' ? '<button type="button" class="btn btn-ghost btn-sm" onclick="prefillSettlement(' + c.id + ')">Settle</button>' : '—') + '</td>' +
       '</tr>';
   }
   document.querySelector('#customers-table tbody').innerHTML = html;
@@ -446,6 +448,38 @@ function drawAnalytics() {
   });
 }
 
+window.editProductPrice = function (productId) {
+  if (currentRole !== 'owner') return;
+  var product = allProducts.filter(function (p) { return p.id == productId; })[0];
+  if (!product) return;
+  var raw = window.prompt('New selling price for ' + product.name, product.price);
+  if (raw === null) return;
+  var price = Number(raw);
+  if (!isFinite(price) || price < 0) return window.alert('Enter a valid non-negative price.');
+  post('/api/products/' + product.id + '/price', { price: price }, function (status, result) {
+    if (status === 200) { loadProducts(); loadDashboardSummary(); }
+    else window.alert(result.error || 'Could not update price.');
+  });
+};
+
+function applyRole(role) {
+  currentRole = role;
+  document.getElementById('auth-screen').style.display = 'none';
+  var roleChip = document.getElementById('current-role');
+  roleChip.textContent = role === 'owner' ? 'Owner' : 'Cashier';
+  roleChip.style.display = '';
+  document.getElementById('logout-btn').style.display = '';
+  var ownerControls = document.querySelectorAll('.owner-only');
+  for (var i = 0; i < ownerControls.length; i++) ownerControls[i].style.display = role === 'owner' ? '' : 'none';
+  document.getElementById('khata-settlement-panel').style.display = role === 'owner' ? '' : 'none';
+  loadProducts();
+  loadCustomersDropdown();
+  if (role === 'owner') {
+    loadDashboardSummary();
+    loadGstReconciliation();
+  }
+}
+
 function loadGstReconciliation() {
   get('/api/reports/gst-reconciliation', function (data) {
     if (!data || !data.rows) return;
@@ -489,6 +523,7 @@ function loadGstReconciliation() {
 }
 
 function showTab(which) {
+  if (currentRole !== 'owner' && (which === 'khata' || which === 'audit' || which === 'analytics')) which = 'new';
   var tabs = ['new', 'orders', 'khata', 'audit', 'analytics'];
   for (var i = 0; i < tabs.length; i++) {
     var t = tabs[i];
@@ -500,7 +535,7 @@ function showTab(which) {
   if (which === 'audit') {
     loadGstReconciliation();
     renderInventoryAuditTable();
-    loadPurchaseHistory();
+    if (currentRole === 'owner') loadPurchaseHistory();
   }
   if (which === 'analytics') drawAnalytics();
 }
@@ -524,6 +559,7 @@ function setLowStockFilter() {
 document.getElementById('pos-low-stock-filter').onclick = setLowStockFilter;
 document.getElementById('audit-low-stock-filter').onclick = setLowStockFilter;
 document.getElementById('refresh-analytics').onclick = drawAnalytics;
+document.getElementById('export-data').onclick = function () { window.open('/api/admin/export', '_blank'); };
 
 function closePurchaseModal() { document.getElementById('purchase-modal').style.display = 'none'; }
 document.getElementById('open-purchase-modal').onclick = function () {
@@ -564,12 +600,34 @@ document.getElementById('purchase-form').onsubmit = function (event) {
       document.getElementById('purchase-form').reset();
       document.getElementById('new-product-fields').style.display = 'none';
       window.setTimeout(closePurchaseModal, 900);
-      loadProducts(); loadDashboardSummary(); loadPurchaseHistory();
+      loadProducts(); loadDashboardSummary();
+      if (currentRole === 'owner') loadPurchaseHistory();
     } else {
       message.className = 'err';
       message.textContent = result.error || 'Could not save stock inward.';
     }
   });
+};
+
+document.getElementById('login-form').onsubmit = function (event) {
+  event.preventDefault();
+  var err = document.getElementById('login-error');
+  err.style.display = 'none';
+  post('/api/auth/login', {
+    role: document.getElementById('login-role').value,
+    password: document.getElementById('login-password').value
+  }, function (status, result) {
+    if (status === 200 && result.authenticated) {
+      document.getElementById('login-password').value = '';
+      applyRole(result.role);
+    } else {
+      err.textContent = result.error || 'Sign in failed';
+      err.style.display = '';
+    }
+  });
+};
+document.getElementById('logout-btn').onclick = function () {
+  post('/api/auth/logout', {}, function () { window.location.reload(); });
 };
 
 document.getElementById('pos-search').oninput = function () {
@@ -696,8 +754,11 @@ document.getElementById('btn-record-settlement').onclick = function () {
   });
 };
 
-// Initial boot
-loadProducts();
-loadCustomersDropdown();
-loadDashboardSummary();
-loadGstReconciliation();
+// Load private dashboard data only after a role session has been established.
+get('/api/auth/session', function (session) {
+  if (session && session.authenticated) {
+    applyRole(session.role);
+  } else {
+    document.getElementById('auth-screen').style.display = 'flex';
+  }
+});
