@@ -1,0 +1,1 @@
+`qrcode-generator.js` is vendored from [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), version 2.0.4, under the MIT license. It generates invoice QR SVGs locally; payment URI contents are not sent to a QR service.

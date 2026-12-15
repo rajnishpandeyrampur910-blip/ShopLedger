@@ -10,6 +10,7 @@ module.exports = {
     address: 'Demo address',
     phone: '',
     gstin: '',
+    upiId: process.env.SHOP_UPI_ID || 'shopledger@upi',
     stateCode: '27 (Maharashtra)'
   },
 

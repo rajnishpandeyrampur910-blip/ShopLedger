@@ -17,6 +17,7 @@ ShopLedger is a lightweight retail and wholesale shop billing, inventory, and cu
 
 1. Install dependencies with `npm install`.
 2. Set a private `ADMIN_KEY` environment variable for the server process. `.env.example` shows its name; `.env` is ignored by Git. Do not commit real credentials.
-3. Start the app with `npm start`.
+3. Optionally set `SHOP_UPI_ID` to the shop's UPI payee ID; invoices default to `shopledger@upi`. QR codes are generated locally, without sending the UPI ID or amount to a third-party QR service.
+4. Start the app with `npm start`.
 
 The admin export endpoint returns `403` when `ADMIN_KEY` is missing. The seeded demo uses two active promo codes: `DAILY5` and `BULK100`.
