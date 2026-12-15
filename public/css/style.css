@@ -410,6 +410,11 @@ body {
   color: #b45309;
 }
 
+.stock-pill.critical {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
 .stock-pill.out {
   background: #fee2e2;
   color: #b91c1c;
@@ -796,4 +801,27 @@ body {
   .khata-layout {
     grid-template-columns: 1fr;
   }
+}
+
+/* Business analytics */
+.analytics-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.analytics-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+.chart-panel { min-width: 0; }
+.chart-wide { grid-column: 1 / -1; }
+.chart-panel canvas { max-height: 340px; }
+.panel-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* Stock inward form */
+.modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(15,23,42,.55); align-items: center; justify-content: center; padding: 18px; overflow: auto; }
+.purchase-modal { width: min(680px, 100%); max-height: calc(100vh - 36px); overflow: auto; background: #fff; border-radius: 12px; padding: 22px; box-shadow: 0 24px 60px rgba(15,23,42,.28); }
+.purchase-modal .panel-header { margin-bottom: 16px; }
+.new-product-fields { border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; margin: 12px 0; background: #f8fafc; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+#purchase-message { margin-top: 10px; }
+
+@media (max-width: 700px) {
+  .analytics-grid { grid-template-columns: 1fr; }
+  .chart-wide { grid-column: auto; }
+  .analytics-heading { align-items: flex-start; gap: 12px; flex-direction: column; }
+  .panel-actions { justify-content: flex-start; }
 }

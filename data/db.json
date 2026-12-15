@@ -1,6 +1,7 @@
 {
   "nextOrderId": 1004,
   "nextSettlementId": 504,
+  "nextPurchaseId": 1,
   "products": [
     {
       "id": 1,
@@ -298,6 +299,7 @@
       "note": "Demo counter payment"
     }
   ],
+  "purchases": [],
   "auditLog": [
     {
       "ts": "2026-12-15T09:15:00.000Z",

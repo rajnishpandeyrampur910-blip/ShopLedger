@@ -49,6 +49,7 @@ router.post('/orders', function (req, res) {
       sku: p.sku,
       name: p.name,
       hsn: p.hsn,
+      gstRate: typeof p.gstRate === 'number' ? p.gstRate * 100 : undefined,
       price: p.price,
       qty: q
     });

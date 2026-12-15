@@ -67,6 +67,7 @@
       <a href="#audit" id="tab-audit" class="tab-link">
         Inventory &amp; GST Audit <span class="tab-badge warn" id="badge-audit">!</span>
       </a>
+      <a href="#analytics" id="tab-analytics" class="tab-link">Business Analytics</a>
     </nav>
 
     <!-- TAB 1: NEW ORDER (POS) -->
@@ -82,6 +83,7 @@
             <div class="search-box">
               <input type="text" id="pos-search" placeholder="Search item, SKU, or HSN...">
             </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="pos-low-stock-filter">Low Stock / Reorder List</button>
           </div>
 
           <div class="category-pills" id="pos-categories">
@@ -376,6 +378,10 @@
             <h2 class="panel-title">Warehouse Stock &amp; Wholesale Reservation Matrix</h2>
             <p class="panel-desc">Physical stock on shelves versus units held in wholesale reservations and net sellable units.</p>
           </div>
+          <div class="panel-actions">
+            <button type="button" class="btn btn-secondary" id="audit-low-stock-filter">Low Stock / Reorder List</button>
+            <button type="button" class="btn btn-primary" id="open-purchase-modal">Record Purchase / Stock Inward</button>
+          </div>
         </div>
 
         <div class="table-wrap">
@@ -398,9 +404,44 @@
           </table>
         </div>
       </div>
+
+      <div class="panel" style="margin-top:20px">
+        <div class="panel-header"><div><h2 class="panel-title">Recent Stock Inwards</h2><p class="panel-desc">Purchase history for supplier receipts and inventory additions.</p></div></div>
+        <div class="table-wrap"><table id="purchases-table" class="data-table"><thead><tr><th>Date</th><th>Supplier</th><th>SKU</th><th>Product</th><th class="r">Qty</th><th class="r">Cost / Unit</th><th class="r">Purchase Total</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: BUSINESS ANALYTICS -->
+    <section id="view-analytics" class="tab-view" style="display:none">
+      <div class="panel analytics-heading"><div><h2 class="panel-title">Business Analytics</h2><p class="panel-desc">Live sales, product movement, and GST trends from recorded orders.</p></div><button type="button" class="btn btn-secondary" id="refresh-analytics">Refresh Analytics</button></div>
+      <div class="analytics-grid">
+        <div class="panel chart-panel chart-wide"><h3 class="sub-heading">Sales &amp; Revenue</h3><canvas id="sales-chart" height="120"></canvas></div>
+        <div class="panel chart-panel"><h3 class="sub-heading">Top Selling Products</h3><canvas id="products-chart" height="220"></canvas></div>
+        <div class="panel chart-panel"><h3 class="sub-heading">GST Slab Breakdown</h3><canvas id="gst-chart" height="220"></canvas></div>
+      </div>
     </section>
   </main>
 
+  <div id="purchase-modal" class="modal-backdrop" style="display:none" role="presentation">
+    <section class="purchase-modal" role="dialog" aria-modal="true" aria-labelledby="purchase-title">
+      <div class="panel-header"><div><h2 class="panel-title" id="purchase-title">Record Purchase / Stock Inward</h2><p class="panel-desc">Add received units to physical stock and log supplier cost.</p></div><button type="button" class="btn btn-ghost btn-sm" id="close-purchase-modal" aria-label="Close">Close</button></div>
+      <form id="purchase-form">
+        <div class="form-group"><label for="purchase-product">Product</label><select id="purchase-product" required></select></div>
+        <div id="new-product-fields" class="new-product-fields" style="display:none">
+          <div class="form-row"><div class="form-group"><label for="purchase-sku">SKU</label><input id="purchase-sku" maxlength="40"></div><div class="form-group"><label for="purchase-name">Product Name</label><input id="purchase-name" maxlength="120"></div></div>
+          <div class="form-row"><div class="form-group"><label for="purchase-category">Category</label><select id="purchase-category"><option>Staples &amp; Grains</option><option>Oils &amp; Spices</option><option>Dairy &amp; Ghee</option><option>Beverages &amp; Packaged</option></select></div><div class="form-group"><label for="purchase-unit">Unit</label><input id="purchase-unit" value="pkt" maxlength="20"></div></div>
+          <div class="form-row"><div class="form-group"><label for="purchase-hsn">HSN</label><input id="purchase-hsn" maxlength="20"></div><div class="form-group"><label for="purchase-gst">GST Rate (%)</label><input id="purchase-gst" type="number" min="0" max="100" step="0.01" value="5"></div></div>
+          <div class="form-row"><div class="form-group"><label for="purchase-selling-price">Selling Price (₹)</label><input id="purchase-selling-price" type="number" min="0" step="0.01" value="0"></div><div class="form-group"><label for="purchase-reorder">Reorder Level</label><input id="purchase-reorder" type="number" min="0" step="1" value="5"></div></div>
+        </div>
+        <div class="form-row"><div class="form-group"><label for="purchase-supplier">Supplier Name</label><input id="purchase-supplier" required maxlength="120"></div><div class="form-group"><label for="purchase-quantity">Purchase Quantity</label><input id="purchase-quantity" type="number" required min="1" step="1"></div></div>
+        <div class="form-group"><label for="purchase-cost">Cost Price per Unit (₹)</label><input id="purchase-cost" type="number" required min="0" step="0.01"></div>
+        <div id="purchase-message" role="status"></div>
+        <div class="modal-actions"><button type="button" class="btn btn-ghost" id="cancel-purchase">Cancel</button><button type="submit" class="btn btn-primary">Save Stock Inward</button></div>
+      </form>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

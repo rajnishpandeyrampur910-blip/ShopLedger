@@ -2,6 +2,8 @@ var allProducts = [];
 var cartQuantities = {}; // productId -> qty
 var activeCategory = 'all';
 var customersList = [];
+var showLowStockOnly = false;
+var analyticsCharts = {};
 
 function get(url, cb) {
   var x = new XMLHttpRequest();
@@ -35,6 +37,12 @@ function post(url, data, cb) {
 function fmtMoney(n) {
   var val = Number(n || 0);
   return '₹' + val.toFixed(2);
+}
+
+function escapeHtml(value) {
+  return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+  });
 }
 
 function loadDashboardSummary() {
@@ -84,6 +92,8 @@ function renderCatalogTable() {
   for (var i = 0; i < allProducts.length; i++) {
     var p = allProducts[i];
     if (activeCategory !== 'all' && p.category !== activeCategory) continue;
+    var catalogSellable = p.sellable != null ? p.sellable : p.stock;
+    if (showLowStockOnly && catalogSellable > 5 && catalogSellable > p.reorderLevel) continue;
     if (search) {
       var match = p.name.toLowerCase().indexOf(search) !== -1 ||
         p.sku.toLowerCase().indexOf(search) !== -1 ||
@@ -96,7 +106,9 @@ function renderCatalogTable() {
     if (sellable <= 0) {
       stockBadge = '<span class="stock-pill out">Out of Stock (0)</span>';
     } else if (sellable <= 2) {
-      stockBadge = '<span class="stock-pill low">' + sellable + ' Left (Low)</span>';
+      stockBadge = '<span class="stock-pill critical">' + sellable + ' Left (Low)</span>';
+    } else if (sellable <= 5 || sellable <= p.reorderLevel) {
+      stockBadge = '<span class="stock-pill low">' + sellable + ' Left · Reorder</span>';
     } else {
       stockBadge = '<span class="stock-pill in">' + sellable + ' Available</span>';
     }
@@ -105,9 +117,9 @@ function renderCatalogTable() {
     var curQty = cartQuantities[p.id] || 0;
 
     html += '<tr>' +
-      '<td><div><span class="sku-code">' + p.sku + '</span><span class="prod-name">' + p.name + '</span></div>' +
-      '<div class="prod-cat">' + p.category + ' · per ' + (p.unit || 'unit') + '</div></td>' +
-      '<td><span class="hsn-badge">HSN ' + p.hsn + '</span><span class="gst-badge">' + p.gstPercent + '% GST</span></td>' +
+      '<td><div><span class="sku-code">' + escapeHtml(p.sku) + '</span><span class="prod-name">' + escapeHtml(p.name) + '</span></div>' +
+      '<div class="prod-cat">' + escapeHtml(p.category) + ' · per ' + escapeHtml(p.unit || 'unit') + '</div></td>' +
+      '<td><span class="hsn-badge">HSN ' + escapeHtml(p.hsn) + '</span><span class="gst-badge">' + p.gstPercent + '% GST</span></td>' +
       '<td class="r"><strong>' + fmtMoney(p.price) + '</strong></td>' +
       '<td class="r">' + stockBadge + reservedNote + '</td>' +
       '<td class="c">' +
@@ -223,6 +235,7 @@ function loadProducts() {
     allProducts = data;
     renderCatalogTable();
     renderInventoryAuditTable();
+    populatePurchaseProducts();
   });
 }
 
@@ -359,20 +372,23 @@ function renderInventoryAuditTable() {
   for (var i = 0; i < allProducts.length; i++) {
     var p = allProducts[i];
     var sellable = p.sellable != null ? p.sellable : p.stock;
+    if (showLowStockOnly && sellable > 5 && sellable > p.reorderLevel) continue;
     var health = '<span class="stock-pill in">Healthy</span>';
     if (sellable === 0) {
       health = '<span class="stock-pill out">Depleted</span>';
     } else if (sellable <= 2) {
-      health = '<span class="stock-pill low">Critical (1-2 Left)</span>';
+      health = '<span class="stock-pill critical">Critical (1-2 Left)</span>';
+    } else if (sellable <= 5) {
+      health = '<span class="stock-pill low">Low Stock · Reorder</span>';
     } else if (sellable <= p.reorderLevel) {
       health = '<span class="stock-pill low">Below Reorder (' + p.reorderLevel + ')</span>';
     }
 
     html += '<tr>' +
-      '<td><span class="sku-code">' + p.sku + '</span></td>' +
-      '<td><strong>' + p.name + '</strong></td>' +
-      '<td>' + p.category + '</td>' +
-      '<td><span class="hsn-badge">' + p.hsn + '</span></td>' +
+      '<td><span class="sku-code">' + escapeHtml(p.sku) + '</span></td>' +
+      '<td><strong>' + escapeHtml(p.name) + '</strong></td>' +
+      '<td>' + escapeHtml(p.category) + '</td>' +
+      '<td><span class="hsn-badge">' + escapeHtml(p.hsn) + '</span></td>' +
       '<td class="r">' + p.gstPercent + '%</td>' +
       '<td class="r">' + fmtMoney(p.price) + '</td>' +
       '<td class="r">' + p.stock + '</td>' +
@@ -382,6 +398,52 @@ function renderInventoryAuditTable() {
       '</tr>';
   }
   document.querySelector('#inventory-audit-table tbody').innerHTML = html;
+}
+
+function populatePurchaseProducts() {
+  var select = document.getElementById('purchase-product');
+  if (!select) return;
+  var selected = select.value;
+  var options = '<option value="">Select a product</option>';
+  allProducts.forEach(function (p) { options += '<option value="' + p.id + '">' + escapeHtml(p.sku) + ' · ' + escapeHtml(p.name) + '</option>'; });
+  options += '<option value="new">+ Add a new SKU</option>';
+  select.innerHTML = options;
+  if (selected === 'new' || allProducts.some(function (p) { return String(p.id) === selected; })) select.value = selected;
+}
+
+function loadPurchaseHistory() {
+  get('/api/purchases', function (rows) {
+    if (!rows) return;
+    var html = '';
+    rows.slice(0, 50).forEach(function (p) {
+      var date = new Date(p.date);
+      html += '<tr><td>' + escapeHtml(isNaN(date.getTime()) ? p.date : date.toLocaleString()) + '</td><td>' + escapeHtml(p.supplier) + '</td>' +
+        '<td><span class="sku-code">' + escapeHtml(p.sku) + '</span></td><td>' + escapeHtml(p.productName) + '</td><td class="r">' + p.quantity + '</td>' +
+        '<td class="r">' + fmtMoney(p.costPrice) + '</td><td class="r"><strong>' + fmtMoney(p.totalCost) + '</strong></td></tr>';
+    });
+    document.querySelector('#purchases-table tbody').innerHTML = html || '<tr><td colspan="7" class="c">No stock inward entries yet.</td></tr>';
+  });
+}
+
+function drawAnalytics() {
+  get('/api/reports/analytics', function (data) {
+    if (!data || typeof Chart === 'undefined') return;
+    Object.keys(analyticsCharts).forEach(function (key) { analyticsCharts[key].destroy(); });
+    analyticsCharts.sales = new Chart(document.getElementById('sales-chart'), {
+      data: { labels: data.sales.map(function (r) { return r.date; }), datasets: [
+        { type: 'bar', label: 'Revenue (₹)', data: data.sales.map(function (r) { return r.revenue; }), backgroundColor: 'rgba(37,99,235,.22)', borderColor: '#2563eb', borderWidth: 1, yAxisID: 'y' },
+        { type: 'line', label: 'Orders', data: data.sales.map(function (r) { return r.orders; }), borderColor: '#16a34a', backgroundColor: '#16a34a', tension: .25, yAxisID: 'y1' }
+      ] }, options: { responsive: true, interaction: { mode: 'index', intersect: false }, scales: { y: { beginAtZero: true, title: { display: true, text: 'Revenue (₹)' } }, y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Orders' } } } }
+    });
+    analyticsCharts.products = new Chart(document.getElementById('products-chart'), {
+      type: 'bar', data: { labels: data.topProducts.map(function (r) { return r.name; }), datasets: [{ label: 'Units sold', data: data.topProducts.map(function (r) { return r.qty; }), backgroundColor: '#7c3aed' }] },
+      options: { indexAxis: 'y', responsive: true, plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
+    });
+    analyticsCharts.gst = new Chart(document.getElementById('gst-chart'), {
+      type: 'doughnut', data: { labels: data.gstSlabs.map(function (r) { return r.rate + '% GST'; }), datasets: [{ data: data.gstSlabs.map(function (r) { return r.tax; }), backgroundColor: ['#0ea5e9', '#8b5cf6', '#f59e0b', '#ef4444'] }] },
+      options: { responsive: true, plugins: { tooltip: { callbacks: { label: function (ctx) { var row = data.gstSlabs[ctx.dataIndex]; return ctx.label + ': tax ' + fmtMoney(row.tax) + ' · taxable ' + fmtMoney(row.taxable); } } } } }
+    });
+  });
 }
 
 function loadGstReconciliation() {
@@ -427,7 +489,7 @@ function loadGstReconciliation() {
 }
 
 function showTab(which) {
-  var tabs = ['new', 'orders', 'khata', 'audit'];
+  var tabs = ['new', 'orders', 'khata', 'audit', 'analytics'];
   for (var i = 0; i < tabs.length; i++) {
     var t = tabs[i];
     document.getElementById('view-' + t).style.display = (t === which) ? '' : 'none';
@@ -438,7 +500,9 @@ function showTab(which) {
   if (which === 'audit') {
     loadGstReconciliation();
     renderInventoryAuditTable();
+    loadPurchaseHistory();
   }
+  if (which === 'analytics') drawAnalytics();
 }
 
 // Event bindings
@@ -446,7 +510,67 @@ document.getElementById('tab-new').onclick = function () { showTab('new'); retur
 document.getElementById('tab-orders').onclick = function () { showTab('orders'); return false; };
 document.getElementById('tab-khata').onclick = function () { showTab('khata'); return false; };
 document.getElementById('tab-audit').onclick = function () { showTab('audit'); return false; };
+document.getElementById('tab-analytics').onclick = function () { showTab('analytics'); return false; };
 document.getElementById('recon-alert-btn').onclick = function () { showTab('audit'); };
+
+function setLowStockFilter() {
+  showLowStockOnly = !showLowStockOnly;
+  var label = showLowStockOnly ? 'Show All Products' : 'Low Stock / Reorder List';
+  document.getElementById('pos-low-stock-filter').textContent = label;
+  document.getElementById('audit-low-stock-filter').textContent = label;
+  renderCatalogTable();
+  renderInventoryAuditTable();
+}
+document.getElementById('pos-low-stock-filter').onclick = setLowStockFilter;
+document.getElementById('audit-low-stock-filter').onclick = setLowStockFilter;
+document.getElementById('refresh-analytics').onclick = drawAnalytics;
+
+function closePurchaseModal() { document.getElementById('purchase-modal').style.display = 'none'; }
+document.getElementById('open-purchase-modal').onclick = function () {
+  populatePurchaseProducts();
+  document.getElementById('purchase-message').className = '';
+  document.getElementById('purchase-message').textContent = '';
+  document.getElementById('purchase-modal').style.display = 'flex';
+};
+document.getElementById('close-purchase-modal').onclick = closePurchaseModal;
+document.getElementById('cancel-purchase').onclick = closePurchaseModal;
+document.getElementById('purchase-product').onchange = function () {
+  document.getElementById('new-product-fields').style.display = this.value === 'new' ? '' : 'none';
+};
+document.getElementById('purchase-form').onsubmit = function (event) {
+  event.preventDefault();
+  var isNew = document.getElementById('purchase-product').value === 'new';
+  var payload = {
+    productId: document.getElementById('purchase-product').value,
+    supplier: document.getElementById('purchase-supplier').value,
+    quantity: document.getElementById('purchase-quantity').value,
+    costPrice: document.getElementById('purchase-cost').value
+  };
+  if (isNew) {
+    payload.sku = document.getElementById('purchase-sku').value;
+    payload.name = document.getElementById('purchase-name').value;
+    payload.category = document.getElementById('purchase-category').value;
+    payload.unit = document.getElementById('purchase-unit').value;
+    payload.hsn = document.getElementById('purchase-hsn').value;
+    payload.gstPercent = document.getElementById('purchase-gst').value;
+    payload.price = document.getElementById('purchase-selling-price').value;
+    payload.reorderLevel = document.getElementById('purchase-reorder').value;
+  }
+  post('/api/products/purchases', payload, function (status, result) {
+    var message = document.getElementById('purchase-message');
+    if (status === 201) {
+      message.className = 'ok';
+      message.textContent = 'Stock inward saved. ' + result.product.name + ' now has ' + (result.product.stock - (result.product.reserved || 0)) + ' sellable units.';
+      document.getElementById('purchase-form').reset();
+      document.getElementById('new-product-fields').style.display = 'none';
+      window.setTimeout(closePurchaseModal, 900);
+      loadProducts(); loadDashboardSummary(); loadPurchaseHistory();
+    } else {
+      message.className = 'err';
+      message.textContent = result.error || 'Could not save stock inward.';
+    }
+  });
+};
 
 document.getElementById('pos-search').oninput = function () {
   renderCatalogTable();
