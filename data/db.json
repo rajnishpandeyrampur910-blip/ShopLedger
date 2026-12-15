@@ -200,7 +200,10 @@
       "subtotal": 750,
       "discount": 0,
       "tax": 37.5,
-      "total": 787.5
+      "total": 787.5,
+      "taxable": 750,
+      "cgst": 18.75,
+      "sgst": 18.75
     },
     {
       "id": 1002,
@@ -233,7 +236,10 @@
       "subtotal": 830,
       "discount": 0,
       "tax": 117,
-      "total": 947
+      "total": 947,
+      "taxable": 830,
+      "cgst": 58.5,
+      "sgst": 58.5
     },
     {
       "id": 1003,
@@ -257,7 +263,10 @@
       "subtotal": 370,
       "discount": 0,
       "tax": 18.5,
-      "total": 388.5
+      "total": 388.5,
+      "taxable": 370,
+      "cgst": 9.25,
+      "sgst": 9.25
     }
   ],
   "settlements": [
