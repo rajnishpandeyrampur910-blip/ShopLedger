@@ -1,5 +1,7 @@
 # ShopLedger
-
+## Live Demo
+- **Live Website:** [https://shopledger-hpzy.onrender.com](https://shopledger-hpzy.onrender.com)
+-
 A lightweight retail and wholesale shop billing, inventory tracking, and customer credit (*khata*) management web application built with Node.js and Express.
 
 ## Features
