@@ -30,3 +30,22 @@ The `owner` role can view business reports, edit selling prices, record stock pu
 Set private `OWNER_PASS`, `CASHIER_PASS`, and a long random `SESSION_SECRET` in the production environment. Production startup refuses to run if any are missing; the documented demo passwords are for local seeded demo data only. Serve production over HTTPS so the session cookie is secure. Environment variables can be supplied by the host or by a local `.env` file.
 
 The seeded demo uses two active promo codes: `DAILY5` and `BULK100`.
+## Setup & Installation
+1. Clone the repository:
+   ```bash
+   git clone [https://github.com/rajnishpandeyrampur910-blip/ShopLedger.git](https://github.com/rajnishpandeyrampur910-blip/ShopLedger.git)
+   cd ShopLedger
+   ```
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Configure environment variables (`MONGODB_URI`, `OWNER_PASS`, `CASHIER_PASS`, `SESSION_SECRET`) in your `.env` file.
+
+## Usage
+Start the local development server:
+```bash
+npm start
+```
+Open `http://localhost:3000` in your browser to manage billing, inventory, and customer khata records, or use the live deployment on Render.
+   
